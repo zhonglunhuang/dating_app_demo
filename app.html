@@ -150,10 +150,12 @@
         .wf-img { width: 100%; position: relative; background: var(--accent-light); }
         .wf-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .wf-match { position: absolute; top: 8px; right: 8px; background: rgba(28,28,30,0.7); color: #fff; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 10px; backdrop-filter: blur(4px); }
-        .wf-body { padding: 10px 12px 14px; }
-        .wf-name { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
-        .wf-caption { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
-        .wf-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 9px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; }
+        .wf-body { padding: 13px 15px 15px; }
+        .wf-name { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
+        .wf-caption { font-size: 14.5px; color: var(--primary); line-height: 1.7; margin-bottom: 12px; font-family: 'Noto Serif TC', serif; font-weight: 400; }
+        .wf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .wf-tags span { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-light); padding: 3px 9px; border-radius: 14px; }
+        .wf-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; }
         .wf-btn:hover { background: var(--accent); }
         .wf-btn.sent { background: var(--sage) !important; cursor: default; }
 
@@ -275,7 +277,8 @@
         .profile-hero { background: linear-gradient(160deg, #1C1C1E 0%, #2C2826 100%); padding: 28px 20px 90px; position: relative; text-align: center; }
         .profile-edit-btn { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 13px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; }
         .profile-av-wrap { display: inline-flex; position: relative; margin-bottom: 14px; }
-        .profile-av { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #E8A87C); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 3px solid rgba(255,255,255,0.15); }
+        .profile-av { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #E8A87C); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 3px solid rgba(255,255,255,0.15); overflow: hidden; }
+        .profile-av img { width: 100%; height: 100%; object-fit: cover; }
         .profile-online { position: absolute; bottom: 4px; right: 4px; width: 16px; height: 16px; background: var(--sage); border-radius: 50%; border: 2px solid #1C1C1E; }
         .profile-name { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
         .profile-loc { font-size: 12.5px; color: rgba(255,255,255,0.45); }
@@ -392,50 +395,56 @@
 
                         <div class="waterfall">
                             <div class="wf-card" style="animation-delay:0.04s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=47" alt="Mara"><div class="wf-match">91% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=47" alt="Mara"><div class="wf-match">91% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Mara，26 · 紐約</div>
-                                    <div class="wf-caption">週日洗底片，記錄波特蘭的旅程。等待的感覺本身就是藝術。</div>
+                                    <div class="wf-caption">沖了三月囤的那捲 Portra 400，半捲是貓、半捲是窗邊的光。等顯影的那十分鐘，是我一週裡最安靜的時刻。</div>
+                                    <div class="wf-tags"><span>#底片日常</span><span>#Portra400</span><span>#自家暗房</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
                             <div class="wf-card" style="animation-delay:0.08s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=33" alt="Jordan"><div class="wf-match">84% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=33" alt="Jordan"><div class="wf-match">84% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Jordan，28 · 洛杉磯</div>
-                                    <div class="wf-caption">鈴木宏志《Cat》1973 年原版黑膠從日本寄來了。倒了杯自然酒，就這樣消失在音樂裡。</div>
+                                    <div class="wf-caption">深夜開了瓶 Pét-Nat，放鈴木宏志的《Cat》1973 原版。B 面第二軌一下來，整個房間就慢了下來。</div>
+                                    <div class="wf-tags"><span>#黑膠夜</span><span>#PetNat自然酒</span><span>#日本爵士</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
                             <div class="wf-card" style="animation-delay:0.12s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=45" alt="Priya"><div class="wf-match">79% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=45" alt="Priya"><div class="wf-match">79% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Priya，27 · 舊金山</div>
-                                    <div class="wf-caption">SFMOMA 的 Herzog &amp; de Meuron 展讓人靜靜地崩潰。建築作為情感論述。推薦。</div>
+                                    <div class="wf-caption">又跑去看了第三次安藤忠雄。清水模牆上那道光每小時都不一樣，我就坐在長椅上看它慢慢移動。</div>
+                                    <div class="wf-tags"><span>#建築朝聖</span><span>#清水模</span><span>#光影筆記</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
                             <div class="wf-card" style="animation-delay:0.16s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=12" alt="Sam"><div class="wf-match">73% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=12" alt="Sam"><div class="wf-match">73% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Sam，25 · 波特蘭</div>
-                                    <div class="wf-caption">今早第三杯手沖。不是上癮，是教育。</div>
+                                    <div class="wf-caption">換了支衣索比亞日曬，水溫壓到 88 度才逼得出那股藍莓尾韻。早晨第一杯，是不容妥協的儀式。</div>
+                                    <div class="wf-tags"><span>#手沖日記</span><span>#淺焙控</span><span>#衣索比亞日曬</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
                             <div class="wf-card" style="animation-delay:0.20s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=26" alt="Zoe"><div class="wf-match">68% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=26" alt="Zoe"><div class="wf-match">68% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Zoe，26 · 西雅圖</div>
-                                    <div class="wf-caption">採了新鮮羊肚菌，酸麵包菌種 Gerald 這週狀態絕佳。週日的儀式感。</div>
+                                    <div class="wf-caption">酸種寶寶 Gerald 滿一歲了。這週改餵裸麥，牠回報我一個爆發力十足的氣孔組織。週六市集見？</div>
+                                    <div class="wf-tags"><span>#野生酵母</span><span>#酸種麵包</span><span>#發酵生活</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
                             <div class="wf-card" style="animation-delay:0.24s">
-                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=15" alt="River"><div class="wf-match">71% ✦</div></div>
+                                <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=15" alt="River"><div class="wf-match">71% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">River，29 · 芝加哥</div>
-                                    <div class="wf-caption">在重看塔可夫斯基的全部作品。一週內看了三遍《潛行者》不算問題。</div>
+                                    <div class="wf-caption">又重看了一遍《潛行者》35mm 修復版。塔可夫斯基說時間是雕刻出來的，我願意花一整個雨天陪他慢慢刻。</div>
+                                    <div class="wf-tags"><span>#膠卷修復</span><span>#作者電影</span><span>#塔可夫斯基</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
                                 </div>
                             </div>
@@ -588,7 +597,7 @@
                         <div class="profile-hero">
                             <button class="profile-edit-btn" onclick="toast('✎ 編輯模式（示範）')">編輯個人頁</button>
                             <div class="profile-av-wrap">
-                                <div class="profile-av">🎭</div>
+                                <div class="profile-av"><img src="https://i.pravatar.cc/200?img=68" alt="Alex"></div>
                                 <div class="profile-online"></div>
                             </div>
                             <div class="profile-name">Alex，26</div>
