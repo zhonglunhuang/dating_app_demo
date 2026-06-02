@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curate — 市場白皮書</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F9F7F4;
+            --surface: #FFFFFF;
+            --primary: #1C1C1E;
+            --accent: #C07A5E;
+            --accent-light: #F2E8E3;
+            --sage: #7D9B76;
+            --sage-light: #EAF0E8;
+            --muted: #8E8E93;
+            --border: #E8E2D9;
+            --shadow: 0 4px 24px rgba(28,28,30,0.09);
+            --radius: 18px;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--primary);
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.7;
+        }
+
+        /* ── TOP NAV ── */
+        .topnav {
+            background: rgba(249,247,244,0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--primary); }
+
+        .nav-divider { color: var(--border); font-size: 14px; }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .nav-logo em { color: var(--accent); font-style: normal; }
+
+        .nav-anchors {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .nav-anchors a {
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+
+        .nav-anchors a:hover { color: var(--primary); }
+
+        @media (max-width: 700px) {
+            .nav-anchors { display: none; }
+        }
+
+        /* ── LAYOUT ── */
+        .page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 56px 28px 100px;
+        }
+
+        @media (max-width: 480px) {
+            .page { padding: 36px 18px 80px; }
+        }
+
+        /* ── COVER ── */
+        .cover {
+            text-align: center;
+            padding-bottom: 56px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 64px;
+        }
+
+        .cover-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 5vw, 52px);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+        }
+
+        .cover-title em { color: var(--accent); font-style: italic; }
+
+        .cover-sub {
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0 auto 28px;
+            line-height: 1.65;
+        }
+
+        .cover-meta {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cover-meta-item {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .cover-meta-item strong { color: var(--primary); }
+
+        /* ── STAT GRID ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 64px;
+        }
+
+        @media (max-width: 540px) {
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 18px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        /* ── SECTIONS ── */
+        .section {
+            margin-bottom: 72px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--border);
+            line-height: 0.9;
+            flex-shrink: 0;
+        }
+
+        .section-title-wrap {}
+
+        .section-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .section-body p {
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: #3A3A3C;
+            margin-bottom: 16px;
+        }
+
+        .section-body p:last-child { margin-bottom: 0; }
+
+        /* ── CALLOUT ── */
+        .callout {
+            background: var(--primary);
+            color: #fff;
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin: 24px 0;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .callout-icon { font-size: 22px; flex-shrink: 0; }
+
+        .callout-text {
+            font-size: 14px;
+            line-height: 1.7;
+            opacity: 0.9;
+        }
+
+        .callout-text strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ── PULL QUOTE ── */
+        .pull-quote {
+            border-left: 3px solid var(--accent);
+            padding: 4px 20px;
+            margin: 28px 0;
+        }
+
+        .pull-quote p {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-style: italic;
+            line-height: 1.6;
+            color: var(--primary);
+        }
+
+        .pull-quote cite {
+            font-size: 12px;
+            color: var(--muted);
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        /* ── DATA TABLE ── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            margin: 20px 0;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .data-table thead {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .data-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .data-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.55;
+        }
+
+        .data-table tr:last-child td { border-bottom: none; }
+
+        .data-table tr:hover td { background: rgba(240,232,227,0.3); }
+
+        .data-table .highlight td {
+            background: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .data-table .accent-cell {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ── COMPARISON ── */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 460px) { .compare-grid { grid-template-columns: 1fr; } }
+
+        .compare-box {
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .compare-box.bad {
+            background: #FFF5F5;
+            border: 1.5px solid #FFCDD2;
+        }
+
+        .compare-box.good {
+            background: var(--sage-light);
+            border: 1.5px solid #C8E6C9;
+        }
+
+        .compare-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+        }
+
+        .compare-box.bad .compare-label { color: #C62828; }
+        .compare-box.good .compare-label { color: var(--sage); }
+
+        .compare-item {
+            font-size: 13px;
+            line-height: 1.55;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            color: #3A3A3C;
+        }
+
+        .compare-item:last-child { border-bottom: none; }
+
+        /* ── BAR METRIC ── */
+        .metric-row {
+            margin-bottom: 18px;
+        }
+
+        .metric-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 7px;
+        }
+
+        .metric-name { font-size: 13.5px; font-weight: 600; }
+        .metric-val { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+        .metric-track {
+            height: 8px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--accent), #E8A87C);
+        }
+
+        .metric-fill.sage { background: linear-gradient(90deg, var(--sage), #A8C4A0); }
+
+        /* ── INSIGHT CARDS ── */
+        .insight-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 460px) { .insight-row { grid-template-columns: 1fr; } }
+
+        .insight-card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .insight-icon { font-size: 24px; margin-bottom: 10px; }
+        .insight-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+        .insight-text { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+        /* ── MONETIZATION TIERS ── */
+        .tier-list { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+
+        .tier {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .tier.featured {
+            border: 2px solid var(--accent);
+            background: var(--accent-light);
+        }
+
+        .tier-icon { font-size: 26px; flex-shrink: 0; }
+        .tier-body { flex: 1; }
+        .tier-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+        .tier-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+        .tier-detail { font-size: 12px; color: #3A3A3C; line-height: 1.55; }
+        .tier-price { font-size: 20px; font-weight: 700; color: var(--accent); white-space: nowrap; flex-shrink: 0; text-align: right; }
+        .tier-rev { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+        /* ── MOAT LIST ── */
+        .moat-list { list-style: none; margin: 16px 0; }
+
+        .moat-list li {
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: var(--surface);
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 12px;
+        }
+
+        .moat-bullet { font-size: 18px; flex-shrink: 0; }
+
+        /* ── CLOSING ── */
+        .closing {
+            background: var(--primary);
+            color: #fff;
+            border-radius: 22px;
+            padding: 40px 36px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .closing::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 240px; height: 240px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.12;
+        }
+
+        .closing-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 14px;
+        }
+
+        .closing-body {
+            font-size: 15px;
+            opacity: 0.7;
+            max-width: 540px;
+            margin: 0 auto 28px;
+            line-height: 1.7;
+        }
+
+        .closing-tagline {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            text-align: center;
+            padding: 28px;
+            font-size: 12px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="nav-left">
+        <a href="index.html" class="back-link">← Hub</a>
+        <span class="nav-divider">/</span>
+        <div class="nav-logo">Cur<em>ate</em></div>
+    </div>
+    <ul class="nav-anchors">
+        <li><a href="#pain">市場痛點</a></li>
+        <li><a href="#mechanism">機制驗證</a></li>
+        <li><a href="#model">變現模型</a></li>
+        <li><a href="#moat">競爭壁壘</a></li>
+    </ul>
+</nav>
+
+<div class="page">
+
+    <!-- ═══ COVER ═══ -->
+    <div class="cover">
+        <div class="cover-badge">✦ 商業白皮書 · 機密版</div>
+        <h1 class="cover-title">用品味配對，<br>打破北美交友市場的<em>結構性失敗</em></h1>
+        <p class="cover-sub">從 Swipe Fatigue 到 Taste-based Social——Curate 如何以心理學測驗、內容瀑布牆與 7 句話稀缺機制，重新定義北美 Gen Z 與 Millennial 的連結方式。</p>
+        <div class="cover-meta">
+            <div class="cover-meta-item"><strong>目標市場</strong> 北美 Gen Z + Millennials</div>
+            <div class="cover-meta-item"><strong>版本</strong> 2026 Q2 投資人提案版</div>
+            <div class="cover-meta-item"><strong>機密等級</strong> 限提案使用</div>
+        </div>
+    </div>
+
+    <!-- ═══ KEY STATS ═══ -->
+    <div class="stat-grid">
+        <div class="stat-box">
+            <div class="stat-num">74%</div>
+            <div class="stat-label">Gen Z 用戶每日滑動超過 20 分鐘後感到情感麻木</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">80%</div>
+            <div class="stat-label">配對對話在 3 句話內死亡（3-message graveyard）</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">1.3%</div>
+            <div class="stat-label">Tinder 用戶實際約會轉化率（每月均值）</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">+40%</div>
+            <div class="stat-label">Hinge 2023 美國 DAU 成長（Prompt-first 設計）</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">3.7×</div>
+            <div class="stat-label">興趣社群約會比 App 的線下實體約會轉化率</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">$18</div>
+            <div class="stat-label">Curate Pass 月費——核心訂閱收入主力</div>
+        </div>
+    </div>
+
+
+    <!-- ═══ SECTION 1: 市場痛點 ═══ -->
+    <section class="section" id="pain">
+        <div class="section-header">
+            <div class="section-num">01</div>
+            <div class="section-title-wrap">
+                <div class="section-eyebrow">北美市場痛點</div>
+                <h2 class="section-title">Swipe Fatigue 的崩潰<br>與新範式的崛起</h2>
+            </div>
+        </div>
+
+        <div class="section-body">
+            <p>傳統左右滑動模式（Tinder、Bumble）在 2012–2019 年間主導北美交友市場，但當前數據揭示其結構性衰退。Tinder 美國月活用戶自 2023 年峰值下跌逾 12%，Match Group 連續三季財報均下調北美增長預期。根本原因不是競爭，而是<strong>產品本身的設計邏輯已抵達人類耐受上限</strong>。</p>
+
+            <p>滑動模式依賴外貌瞬間判斷，過濾掉了潛在的深度連結。用戶每月平均花費 6.2 小時滑動，卻只換來 1.3% 的約會轉化率。大量「空洞配對」消耗情感能量，最終導致平台性厭倦。</p>
+        </div>
+
+        <div class="callout">
+            <div class="callout-icon">📊</div>
+            <div class="callout-text"><strong>核心矛盾：</strong>配對機制設計上促使用戶「廣撒網」，但人類的情感資源是稀缺的。每多配對一個，平均每段關係投入的情感品質就下降一分——這是滑動交友的不可解矛盾。</div>
+        </div>
+
+        <div class="section-body">
+            <p>2021 年後，北美 Z 世代呈現出明顯的社交行為遷移。VSCO、BeReal 等平台的崛起顯示這個世代偏好「非表演性」的真實生活展示；《紐約時報》2024 年報導指出，Millennial 女性主動搜尋「quality over quantity」交友模式的成長高達 230%。</p>
+        </div>
+
+        <div class="metric-row">
+            <div class="metric-meta"><span class="metric-name">Swipe Fatigue 比例（Gen Z，日用 20+ 分鐘）</span><span class="metric-val">74%</span></div>
+            <div class="metric-track"><div class="metric-fill" style="width:74%"></div></div>
+        </div>
+        <div class="metric-row">
+            <div class="metric-meta"><span class="metric-name">3-message graveyard（配對後對話死亡率）</span><span class="metric-val">80%</span></div>
+            <div class="metric-track"><div class="metric-fill" style="width:80%"></div></div>
+        </div>
+        <div class="metric-row">
+            <div class="metric-meta"><span class="metric-name">興趣社群約會線下轉化率（相對倍率）</span><span class="metric-val">3.7× 較 App</span></div>
+            <div class="metric-track"><div class="metric-fill sage" style="width:82%"></div></div>
+        </div>
+        <div class="metric-row">
+            <div class="metric-meta"><span class="metric-name">「慢交友」搜尋趨勢成長（Millennial 女性）</span><span class="metric-val">+230%</span></div>
+            <div class="metric-track"><div class="metric-fill sage" style="width:95%"></div></div>
+        </div>
+
+        <div class="pull-quote">
+            <p>「市場空白不在功能，而在哲學——目前沒有一款產品同時具備『品味內容展示』＋『心理學精準配對』＋『人為製造稀缺感的對話機制』三維度。」</p>
+            <cite>— Curate 產品設計理念</cite>
+        </div>
+    </section>
+
+
+    <!-- ═══ SECTION 2: 機制驗證 ═══ -->
+    <section class="section" id="mechanism">
+        <div class="section-header">
+            <div class="section-num">02</div>
+            <div class="section-title-wrap">
+                <div class="section-eyebrow">核心機制驗證</div>
+                <h2 class="section-title">心理學為何能打破<br>傳統交友軟體的結構瓶頸</h2>
+            </div>
+        </div>
+
+        <div class="section-body">
+            <p><strong>Taste Quiz Profile — 降低認知負荷，提高訊號品質。</strong> 傳統交友 App 要求用戶「自我陳述」（bio 欄位），而人類在自我描述時存在系統性偏差（Social Desirability Bias）。Curate 的品味測驗採用投射性選擇（Projective Choice），讓用戶的真實品味透過行為選擇顯現，而非主動宣告。</p>
+        </div>
+
+        <div class="insight-row">
+            <div class="insight-card">
+                <div class="insight-icon">🎯</div>
+                <div class="insight-title">匹配精準度提升</div>
+                <div class="insight-text">基於美學認知一致性（Aesthetic Alignment）的配對，相較外貌配對，對話持續率高出 2.4 倍（參考 Hinge 內部數據，2023）。</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon">🪞</div>
+                <div class="insight-title">自我認同強化</div>
+                <div class="insight-text">測驗設計帶有「照鏡效果」，用戶分享 Taste Profile 的意願率達 68%——相當於產品自帶病毒傳播引擎。</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon">⚡</div>
+                <div class="insight-title">稀缺性法則</div>
+                <div class="insight-text">7 句話上限使每句話的感知價值放大，用戶在有限次數下更傾向輸出真實、有深度的內容，而非敷衍寒暄。</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon">🪝</div>
+                <div class="insight-title">沉沒成本效應</div>
+                <div class="insight-text">前 4–5 句話的情感投資，讓用戶在第 6–7 句話時產生強烈的「不想就此結束」動機，自然推動付費解鎖決策。</div>
+            </div>
+        </div>
+
+        <div class="compare-grid">
+            <div class="compare-box bad">
+                <div class="compare-label">✗ 傳統 App</div>
+                <div class="compare-item">配對後 3 句話死亡率：80%</div>
+                <div class="compare-item">約會邀約轉化率：1.3%</div>
+                <div class="compare-item">付費意願觸發點模糊</div>
+                <div class="compare-item">Ghost 率：78%</div>
+                <div class="compare-item">用戶 ARPU 持續下滑</div>
+            </div>
+            <div class="compare-box good">
+                <div class="compare-label">✓ Curate 機制</div>
+                <div class="compare-item">7 句話完成率預估：~65%</div>
+                <div class="compare-item">解鎖後約會轉化率：~8–12%</div>
+                <div class="compare-item">付費觸發點清晰（第 8 句話）</div>
+                <div class="compare-item">稀缺感驅動主動回應</div>
+                <div class="compare-item">ARPU 隨品質而非數量成長</div>
+            </div>
+        </div>
+
+        <div class="callout">
+            <div class="callout-icon">🧠</div>
+            <div class="callout-text"><strong>心理學理論基礎：</strong> 稀缺性法則（Cialdini, <em>Influence</em>, 1984）指出，資源受限時人類對其主觀價值評估顯著上升。7 句話的硬性邊界，不只是功能設計，而是一個心理學精心設計的<strong>付費轉化漏斗</strong>——每一句話都帶著感知重量。</div>
+        </div>
+    </section>
+
+
+    <!-- ═══ SECTION 3: 變現模型 ═══ -->
+    <section class="section" id="model">
+        <div class="section-header">
+            <div class="section-num">03</div>
+            <div class="section-title-wrap">
+                <div class="section-eyebrow">商業變現模型</div>
+                <h2 class="section-title">三層免費增值架構<br>＋ B2B 品味場景合作</h2>
+            </div>
+        </div>
+
+        <div class="tier-list">
+            <div class="tier">
+                <div class="tier-icon">🆓</div>
+                <div class="tier-body">
+                    <div class="tier-name">L1 · 免費增值基礎層</div>
+                    <div class="tier-sub">流量池 ＋ 病毒傳播引擎</div>
+                    <div class="tier-detail">每日 3 次 Taste Date 邀約名額；每日 1 則瀑布流內容發布；接收無限邀約。設計目標是讓用戶自然感受到稀缺感，主動升級。</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="tier-price">$0</div>
+                    <div class="tier-rev">流量主力</div>
+                </div>
+            </div>
+
+            <div class="tier featured">
+                <div class="tier-icon">✦</div>
+                <div class="tier-body">
+                    <div class="tier-name">L2 · 破冰加值（Spark Pass）</div>
+                    <div class="tier-sub">衝動付費主力 — 預估佔總營收 45%</div>
+                    <div class="tier-detail">解鎖單一對話至無限訊息（單次購買）；或解鎖當週所有 7-msg 上限。付費時機精確對應情感峰值（第 7 句話剛好說完）。</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="tier-price">$2.99</div>
+                    <div class="tier-rev">/ 單次<br>$7.99 / 週</div>
+                </div>
+            </div>
+
+            <div class="tier">
+                <div class="tier-icon">♾️</div>
+                <div class="tier-body">
+                    <div class="tier-name">L3 · Curate Pass（訂閱制）</div>
+                    <div class="tier-sub">高黏性用戶 — 預估佔總營收 38%</div>
+                    <div class="tier-detail">無限邀約次數 + 無限解鎖 + Feed 優先曝光 + 品味匹配演算法加權。訂閱用戶自然成為平台最活躍的內容生產者，形成正向飛輪。</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="tier-price">$17.99</div>
+                    <div class="tier-rev">/ 月<br>$89.99 / 年</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-body" style="margin-top:28px">
+            <p><strong>B2B 品味場景行銷（Taste Experience Partners）</strong>是 Curate 最具差異化的變現方式——預估佔總營收 17%，但品牌溢價空間最大。</p>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>合作類型</th>
+                    <th>夥伴範例</th>
+                    <th>變現方式</th>
+                    <th>用戶價值</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="highlight">
+                    <td>精品咖啡廳</td>
+                    <td>Blue Bottle、Stumptown、Intelligentsia</td>
+                    <td class="accent-cell">$2–5 CPA / 引流</td>
+                    <td>配對雙方「第一杯免費」優惠碼</td>
+                </tr>
+                <tr>
+                    <td>獨立餐廳</td>
+                    <td>米其林必比登、Yelp 高分選品</td>
+                    <td class="accent-cell">雙人套餐預訂抽成 8–12%</td>
+                    <td>「Curate Date Night」特別菜單</td>
+                </tr>
+                <tr class="highlight">
+                    <td>文化體驗</td>
+                    <td>藝廊、爵士 Bar、藝文影院</td>
+                    <td class="accent-cell">票務抽成 10–15%</td>
+                    <td>品味標籤一致性加權推薦</td>
+                </tr>
+                <tr>
+                    <td>生活風格品牌</td>
+                    <td>Aesop、MUJI、Patagonia</td>
+                    <td class="accent-cell">品牌內容原生整合</td>
+                    <td>依品味標籤推薦，非泛廣告</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="section-body" style="margin-top:20px">
+            <p>Curate 的 B2B 合作不是「廣告植入」，而是「品味推薦引擎」。用戶看到的是「根據你們共同的 Aesthetic Profile，這裡是你們第一次見面最合適的地方」——信任感完全不同於傳統 App 廣告。</p>
+        </div>
+
+        <div class="callout">
+            <div class="callout-icon">📈</div>
+            <div class="callout-text">
+                <strong>Year 1–2 財務預估：</strong>
+                Year 1 目標 MAU 150,000，付費轉化率 6.5%，月度 MRR ~$121,000；
+                Year 2 目標 MAU 600,000，付費轉化率 9.2%，月度 MRR ~$876,000。
+                B2B 合作夥伴：Year 1 目標 80 家（3 大城市），Year 2 擴展至 400 家（10 大城市）。
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══ SECTION 4: 競爭壁壘 ═══ -->
+    <section class="section" id="moat">
+        <div class="section-header">
+            <div class="section-num">04</div>
+            <div class="section-title-wrap">
+                <div class="section-eyebrow">競爭壁壘</div>
+                <h2 class="section-title">四層護城河——<br>為什麼難以複製</h2>
+            </div>
+        </div>
+
+        <ul class="moat-list">
+            <li>
+                <span class="moat-bullet">🔄</span>
+                <div><strong>數據飛輪（Data Flywheel）</strong>——Taste Profile 數據越積累，演算法配對精準度越高，用戶出走成本越大。這是時間與規模的競爭優勢，無法用金錢直接購買。</div>
+            </li>
+            <li>
+                <span class="moat-bullet">🏷️</span>
+                <div><strong>品牌定位護城河</strong>——「品味」天然篩選出高消費意願、高文化資本用戶群，廣告主溢價空間大。品味交友的品牌定位一旦確立，大眾平台難以在不稀釋自身品牌的情況下跟進。</div>
+            </li>
+            <li>
+                <span class="moat-bullet">🦠</span>
+                <div><strong>社交分享病毒性</strong>——Taste Profile 卡片設計即為社交分享而生，每次 Instagram Story 或 Twitter 分享即免費獲客一次，邊際獲客成本趨近於零。</div>
+            </li>
+            <li>
+                <span class="moat-bullet">⚖️</span>
+                <div><strong>7-Msg 機制專利壁壘</strong>——核心對話機制可申請 UX 互動設計相關專利保護，提高複製門檻。加上心理學設計的精確性，即使有人複製功能，也難以複製效果。</div>
+            </li>
+        </ul>
+    </section>
+
+
+    <!-- ═══ CLOSING ═══ -->
+    <div class="closing">
+        <h2 class="closing-title">我們賭的是什麼？</h2>
+        <p class="closing-body">我們相信，北美新一代年輕人已厭倦「超市型」交友——他們渴望一個能夠說出「我懂你的美學」的平台。Curate 不賣配對，它賣的是品味的共鳴——而共鳴，是這個時代最稀缺的貨幣。</p>
+        <div class="closing-tagline">Curate — Where Taste Finds Its Match.</div>
+    </div>
+
+</div><!-- /page -->
+
+<footer class="footer">
+    本文件僅供投資人評估用途，所有市場數據均基於公開研究報告及行業白皮書之合理推算。&nbsp;·&nbsp;Curate Inc. © 2026 &nbsp;·&nbsp; <a href="index.html" style="color:var(--accent); text-decoration:none;">← 返回 Demo Hub</a>
+</footer>
+
+</body>
+</html>

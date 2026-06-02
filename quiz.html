@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curate — 品味測驗</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F9F7F4;
+            --surface: #FFFFFF;
+            --primary: #1C1C1E;
+            --accent: #C07A5E;
+            --accent-light: #F2E8E3;
+            --sage: #7D9B76;
+            --muted: #8E8E93;
+            --border: #E8E2D9;
+            --shadow: 0 4px 24px rgba(28,28,30,0.10);
+            --radius: 18px;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── NAV ── */
+        .topnav {
+            display: flex;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(249,247,244,0.92);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .back-btn:hover { color: var(--primary); }
+        .topnav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .topnav-logo em { color: var(--accent); font-style: normal; }
+        .topnav-step { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width: 480px; margin: 0 auto; padding: 36px 22px 80px; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.93); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* ── HEADER ── */
+        .quiz-intro {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeUp 0.5s ease both;
+        }
+        .quiz-eyebrow {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 5px 13px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+        .quiz-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+        .quiz-title em { color: var(--accent); font-style: normal; }
+        .quiz-sub { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+        /* ── PROGRESS ── */
+        .progress-area { margin-bottom: 30px; }
+        .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .progress-steps { display: flex; gap: 5px; }
+        .step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background 0.3s, transform 0.3s; }
+        .step-dot.done { background: var(--accent); }
+        .step-dot.active { background: var(--accent); transform: scale(1.4); }
+        .progress-pct { font-size: 12px; font-weight: 600; color: var(--muted); }
+        .progress-track { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #E8A87C); border-radius: 3px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+
+        /* ── QUESTION ── */
+        .question-card { display: none; }
+        .question-card.active { display: block; animation: fadeUp 0.42s cubic-bezier(0.4,0,0.2,1) both; }
+        .q-num { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--accent); margin-bottom: 10px; }
+        .q-text { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; line-height: 1.35; margin-bottom: 26px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .opt {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 14px 18px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.22s, transform 0.22s, box-shadow 0.22s, background 0.22s;
+            user-select: none;
+        }
+        .opt:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+        .opt.selected { border-color: var(--accent); background: var(--accent-light); transform: translateY(-3px); box-shadow: var(--shadow); }
+        .opt-emoji { font-size: 30px; display: block; margin-bottom: 10px; transition: transform 0.3s; }
+        .opt:hover .opt-emoji, .opt.selected .opt-emoji { transform: scale(1.12); }
+        .opt-label { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--primary); }
+
+        /* ── BACK A STEP ── */
+        .q-back { display: inline-flex; align-items: center; gap: 5px; margin-top: 22px; font-size: 12.5px; font-weight: 500; color: var(--muted); background: none; border: none; cursor: pointer; font-family: 'Inter', sans-serif; transition: color 0.2s; }
+        .q-back:hover { color: var(--primary); }
+
+        /* ── ANALYZING ── */
+        .analyzing { display: none; text-align: center; padding: 60px 0; animation: fadeUp 0.4s ease both; }
+        .analyzing.active { display: block; }
+        .spinner { width: 46px; height: 46px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 20px; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .analyzing-text { font-family: 'Noto Serif TC', serif; font-size: 17px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+        .analyzing-sub { font-size: 13px; color: var(--muted); transition: opacity 0.3s; }
+
+        /* ── RESULT ── */
+        .result { display: none; }
+        .result-header { text-align: center; margin-bottom: 22px; }
+        .result-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; }
+        .result-title { font-family: 'Noto Serif TC', serif; font-size: 26px; font-weight: 700; }
+        .result-title em { color: var(--accent); font-style: normal; }
+
+        .profile-card {
+            background: var(--primary);
+            border-radius: 26px;
+            padding: 34px 26px 30px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.55s cubic-bezier(0.4,0,0.2,1) both;
+        }
+        .blob { position: absolute; border-radius: 50%; pointer-events: none; }
+        .blob1 { top: -70px; right: -50px; width: 220px; height: 220px; background: var(--accent); opacity: 0.13; }
+        .blob2 { bottom: -60px; left: -40px; width: 180px; height: 180px; background: var(--sage); opacity: 0.11; }
+
+        .pc-avatar { width: 70px; height: 70px; background: linear-gradient(135deg, var(--accent), #E8A87C); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px; }
+        .pc-name { font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+        .pc-archetype { font-size: 12px; opacity: 0.5; text-align: center; margin-bottom: 18px; }
+        .pc-blurb { font-size: 12.5px; line-height: 1.7; text-align: center; opacity: 0.7; margin-bottom: 26px; padding: 0 4px; }
+
+        .taste-bars { margin-bottom: 24px; }
+        .tb-row { margin-bottom: 15px; }
+        .tb-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 7px; opacity: 0.88; font-weight: 500; }
+        .tb-track { background: rgba(255,255,255,0.11); height: 5px; border-radius: 5px; overflow: hidden; }
+        .tb-fill { height: 100%; border-radius: 5px; width: 0; transition: width 1.4s cubic-bezier(0.4,0,0.2,1); }
+        .c1 { background: linear-gradient(90deg, #C07A5E, #E8A87C); }
+        .c2 { background: linear-gradient(90deg, #7D9B76, #A8C4A0); }
+        .c3 { background: linear-gradient(90deg, #9B82C4, #C4A8E8); }
+
+        .match-note { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px 16px; margin-bottom: 22px; }
+        .match-note-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin-bottom: 6px; }
+        .match-note-text { font-size: 12.5px; line-height: 1.6; opacity: 0.82; }
+
+        .taste-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+        .tag { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 500; }
+
+        .btn-primary {
+            display: block; width: 100%;
+            background: var(--accent); color: #fff;
+            border: none; border-radius: 14px;
+            padding: 17px; font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            text-align: center; text-decoration: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        .btn-ghost { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: rgba(255,255,255,0.45); text-decoration: none; cursor: pointer; transition: color 0.2s; }
+        .btn-ghost:hover { color: rgba(255,255,255,0.75); }
+
+        .share-strip { margin-top: 20px; display: none; }
+        .share-label { text-align: center; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+        .share-row { display: flex; gap: 10px; justify-content: center; }
+        .share-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 18px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--primary); transition: border-color 0.2s, transform 0.2s; }
+        .share-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <a href="index.html" class="back-btn">← 返回</a>
+    <div class="topnav-logo">Cur<em>ate</em></div>
+    <span class="topnav-step" id="navStep">1 / 8</span>
+</nav>
+
+<div class="wrap">
+
+    <div class="quiz-intro" id="quizIntro">
+        <span class="quiz-eyebrow">新用戶引導 · 品味測驗</span>
+        <h1 class="quiz-title">探索你的<br><em>品味身份</em></h1>
+        <p class="quiz-sub">8 道問題，解碼你的美學靈魂，生成專屬的可分享品味檔案卡。</p>
+    </div>
+
+    <div class="progress-area" id="progressArea">
+        <div class="progress-meta">
+            <div class="progress-steps" id="stepDots"></div>
+            <span class="progress-pct" id="pctLabel">13%</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progFill" style="width:13%"></div>
+        </div>
+    </div>
+
+    <!-- 題目由 JS 動態生成 -->
+    <div id="questionHost"></div>
+
+    <!-- 分析中 -->
+    <div class="analyzing" id="analyzing">
+        <div class="spinner"></div>
+        <div class="analyzing-text">正在解讀你的品味 DNA……</div>
+        <div class="analyzing-sub" id="analyzingSub">比對 1,200 種美學訊號</div>
+    </div>
+
+    <!-- 結果 -->
+    <div class="result" id="result">
+        <div class="result-header">
+            <div class="result-eyebrow">你的品味身份</div>
+            <div class="result-title" id="resultTitle">—</div>
+        </div>
+        <div class="profile-card">
+            <div class="blob blob1"></div>
+            <div class="blob blob2"></div>
+            <div class="pc-avatar" id="pcAvatar">🎭</div>
+            <div class="pc-name">你的品味 DNA</div>
+            <div class="pc-archetype" id="pcArchetype">—</div>
+            <div class="pc-blurb" id="pcBlurb">—</div>
+            <div class="taste-bars" id="tasteBars"></div>
+            <div class="match-note">
+                <div class="match-note-label">✦ 你最容易心動的對象</div>
+                <div class="match-note-text" id="matchNote">—</div>
+            </div>
+            <div class="taste-tags" id="tasteTags"></div>
+            <a href="app.html" class="btn-primary">探索你的品味配對 &nbsp;→</a>
+            <span class="btn-ghost" onclick="restart()">↺ 重新測驗</span>
+        </div>
+
+        <div class="share-strip" id="shareStrip">
+            <div class="share-label">分享你的品味檔案</div>
+            <div class="share-row">
+                <button class="share-btn" onclick="alert('連結已複製！')">🔗 複製連結</button>
+                <button class="share-btn" onclick="alert('已儲存至相機膠卷！')">💾 儲存卡片</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* ════════ 題庫 ════════
+       每個選項標記一個品味原型 key：cur / wan / min / rom / mak */
+    const QUESTIONS = [
+        {
+            q: '理想的週六，是……',
+            opts: [
+                { e: '☕', t: '獨立咖啡廳 & 一本書', a: 'min' },
+                { e: '🏙️', t: '探索全新的城市角落', a: 'wan' },
+                { e: '🎨', t: '藝廊巡遊 & 跳蚤市場', a: 'cur' },
+                { e: '🌲', t: '越野晨跑 & 農夫市集', a: 'mak' },
+            ]
+        },
+        {
+            q: '你的居家空間風格，是……',
+            opts: [
+                { e: '🪴', t: '極簡 & 雕塑感', a: 'min' },
+                { e: '📚', t: '知識分子式的混亂', a: 'cur' },
+                { e: '🕯️', t: '溫暖 & 幽靜', a: 'rom' },
+                { e: '🪵', t: '自然 & 樸實', a: 'mak' },
+            ]
+        },
+        {
+            q: '你最能這樣與人連結……',
+            opts: [
+                { e: '🌙', t: '凌晨的深夜長談', a: 'rom' },
+                { e: '🎵', t: '共享歌單 & 沉默共處', a: 'cur' },
+                { e: '🗺️', t: '說走就走的冒險', a: 'wan' },
+                { e: '✍️', t: '深思熟慮的語音訊息', a: 'min' },
+            ]
+        },
+        {
+            q: '你的咖啡訂單，說明你是……',
+            opts: [
+                { e: '🖤', t: '黑濃縮。不解釋。', a: 'min' },
+                { e: '🌿', t: '燕麥抹茶拿鐵', a: 'mak' },
+                { e: '📖', t: '手沖單品豆', a: 'cur' },
+                { e: '✨', t: '要喝季節限定款', a: 'rom' },
+            ]
+        },
+        {
+            q: '一趟旅行，你會這樣安排……',
+            opts: [
+                { e: '🎒', t: '沒有行程的單人背包', a: 'wan' },
+                { e: '🏛️', t: '為了一座美術館飛一趟', a: 'cur' },
+                { e: '🏡', t: '在一個小鎮住上一個月', a: 'rom' },
+                { e: '⛺', t: '山林野營，斷網幾天', a: 'mak' },
+            ]
+        },
+        {
+            q: '你的書架上，最多的是……',
+            opts: [
+                { e: '📷', t: '攝影集與展覽圖錄', a: 'cur' },
+                { e: '📜', t: '詩集與舊小說', a: 'rom' },
+                { e: '🧠', t: '哲學與設計理論', a: 'min' },
+                { e: '🌍', t: '旅行文學與地圖', a: 'wan' },
+            ]
+        },
+        {
+            q: '你最想擁有的週末儀式……',
+            opts: [
+                { e: '🍞', t: '揉一爐酸種麵包', a: 'mak' },
+                { e: '🎧', t: '手沖一杯、放一張黑膠', a: 'cur' },
+                { e: '🛋️', t: '留白的一天，什麼都不做', a: 'min' },
+                { e: '💌', t: '寫一封很長的信給朋友', a: 'rom' },
+            ]
+        },
+        {
+            q: '一段關係裡，你最看重……',
+            opts: [
+                { e: '🔭', t: '一起探索未知的好奇心', a: 'wan' },
+                { e: '🪞', t: '能照見彼此的深度對話', a: 'rom' },
+                { e: '🎯', t: '清楚的默契與共同品味', a: 'min' },
+                { e: '🛠️', t: '一起動手創造些什麼', a: 'mak' },
+            ]
+        },
+    ];
+
+    /* ════════ 品味原型 ════════ */
+    const ARCHETYPES = {
+        cur: {
+            title: '策展人型',
+            avatar: '🎭',
+            archetype: '文化探索者 × 安靜的熱情派',
+            blurb: '你用美學替生活分類。一張底片、一段旋律、一面展牆，都是你閱讀世界的語言。',
+            bars: [['美學敏銳度', 92], ['文化資本', 87], ['深度追求', 90]],
+            tags: ['☕ 單品咖啡', '📷 底片攝影', '🎵 爵士樂', '🏛️ 建築迷', '📖 慢讀者', '🌙 夜貓子'],
+            match: '與「浪漫主義者」的深度，和「極簡主義者」的留白最來電——你們能在沉默裡聽見彼此。',
+        },
+        wan: {
+            title: '漫遊者型',
+            avatar: '🧭',
+            archetype: '自由冒險家 × 即興主義',
+            blurb: '你的品味在路上。地圖的邊界、陌生的巷弄、計畫外的相遇，才是你真正的主場。',
+            bars: [['冒險指數', 94], ['開放性', 88], ['自發性', 85]],
+            tags: ['🗺️ 背包客', '🎒 極簡行李', '🌍 多國料理', '📸 街拍', '🏔️ 戶外控', '☀️ 晨型人'],
+            match: '與「創作者」的踏實，和另一個「漫遊者」的同頻最契合——你們會把第一次約會變成一場小冒險。',
+        },
+        min: {
+            title: '極簡主義者型',
+            avatar: '🤍',
+            archetype: '簡約美學 × 內斂深思',
+            blurb: '你相信少即是多。乾淨的線條、克制的表達、留白的餘地，是你對世界的溫柔。',
+            bars: [['極簡美學', 95], ['自律專注', 86], ['深度思考', 89]],
+            tags: ['🤍 極簡風', '🖤 黑咖啡', '🧠 設計理論', '📐 秩序感', '🌫️ 留白美學', '🎧 環境音樂'],
+            match: '與「策展人」的細膩，和「浪漫主義者」的深度最合拍——你們的對話不需要填滿每個空白。',
+        },
+        rom: {
+            title: '浪漫主義者型',
+            avatar: '🌹',
+            archetype: '情感豐沛 × 懷舊詩意',
+            blurb: '你為情緒而活。一封手寫信、一部老電影、一場深夜長談，都是你收藏的珍寶。',
+            bars: [['情感豐沛度', 93], ['浪漫指數', 90], ['懷舊傾向', 84]],
+            tags: ['🌹 古典浪漫', '📜 詩集控', '🕯️ 燭光派', '💌 手寫信', '🎞️ 老電影', '🌙 深夜長談'],
+            match: '與「策展人」的安靜熱情，和「極簡主義者」的內斂最動心——你們會把平凡的夜晚過成詩。',
+        },
+        mak: {
+            title: '創作者型',
+            avatar: '🌿',
+            archetype: '手作職人 × 自然樸實',
+            blurb: '你用雙手思考。一爐麵包、一塊木作、一畦菜園，過程本身就是你的浪漫。',
+            bars: [['手作精神', 92], ['自然連結', 88], ['職人魂', 85]],
+            tags: ['🍞 烘焙控', '🌿 園藝', '🪵 木作', '⛺ 露營', '🧶 手作', '🌾 農夫市集'],
+            match: '與「漫遊者」的自由，和另一個「創作者」的踏實最對味——你們會一起動手把生活捏出形狀。',
+        },
+    };
+
+    const totalQ = QUESTIONS.length;
+    let current = 1;
+    const answers = new Array(totalQ).fill(null);
+
+    /* ── 動態建立題目 ── */
+    function buildQuestions() {
+        const host = document.getElementById('questionHost');
+        QUESTIONS.forEach((item, idx) => {
+            const qNum = idx + 1;
+            const card = document.createElement('div');
+            card.className = 'question-card' + (qNum === 1 ? ' active' : '');
+            card.id = 'q' + qNum;
+            const opts = item.opts.map(o =>
+                `<div class="opt" data-arch="${o.a}" onclick="pick(this, ${qNum})">
+                    <span class="opt-emoji">${o.e}</span>
+                    <div class="opt-label">${o.t}</div>
+                </div>`).join('');
+            card.innerHTML = `
+                <p class="q-num">第 ${qNum} 題，共 ${totalQ} 題</p>
+                <h2 class="q-text">${item.q}</h2>
+                <div class="options-grid">${opts}</div>
+                ${qNum > 1 ? `<button class="q-back" onclick="goBack(${qNum})">← 上一題</button>` : ''}
+            `;
+            host.appendChild(card);
+        });
+    }
+
+    function initDots() {
+        const c = document.getElementById('stepDots');
+        c.innerHTML = '';
+        for (let i = 1; i <= totalQ; i++) {
+            const d = document.createElement('div');
+            d.className = 'step-dot' + (i === 1 ? ' active' : '');
+            d.id = 'dot' + i;
+            c.appendChild(d);
+        }
+    }
+
+    function updateProgress(q) {
+        const pct = Math.round((q / totalQ) * 100);
+        document.getElementById('progFill').style.width = pct + '%';
+        document.getElementById('pctLabel').textContent = pct + '%';
+        document.getElementById('navStep').textContent = q + ' / ' + totalQ;
+        for (let i = 1; i <= totalQ; i++) {
+            const d = document.getElementById('dot' + i);
+            d.className = 'step-dot' + (i < q ? ' done' : i === q ? ' active' : '');
+        }
+    }
+
+    function showCard(n) {
+        document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('q' + n).classList.add('active');
+        current = n;
+        updateProgress(n);
+    }
+
+    function goBack(qNum) {
+        if (qNum > 1) showCard(qNum - 1);
+    }
+
+    function pick(el, qNum) {
+        el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        answers[qNum - 1] = el.dataset.arch;
+
+        setTimeout(() => {
+            if (qNum < totalQ) {
+                showCard(qNum + 1);
+            } else {
+                finish();
+            }
+        }, 480);
+    }
+
+    /* ── 計分 ── */
+    function tally() {
+        const score = { cur: 0, wan: 0, min: 0, rom: 0, mak: 0 };
+        answers.forEach(a => { if (a) score[a]++; });
+        // 取最高分；平手時依題庫出現的優先順序
+        const order = ['cur', 'rom', 'min', 'mak', 'wan'];
+        let best = order[0];
+        order.forEach(k => { if (score[k] > score[best]) best = k; });
+        return best;
+    }
+
+    function finish() {
+        document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('progressArea').style.display = 'none';
+        document.getElementById('navStep').textContent = '分析中…';
+
+        const an = document.getElementById('analyzing');
+        an.classList.add('active');
+        const subs = ['比對 1,200 種美學訊號', '計算品味相容性矩陣', '生成你的專屬檔案卡'];
+        let si = 0;
+        const subEl = document.getElementById('analyzingSub');
+        const subTimer = setInterval(() => {
+            si++;
+            if (si < subs.length) { subEl.textContent = subs[si]; }
+        }, 700);
+
+        setTimeout(() => {
+            clearInterval(subTimer);
+            an.classList.remove('active');
+            renderResult(tally());
+        }, 2200);
+    }
+
+    function renderResult(key) {
+        const d = ARCHETYPES[key];
+        document.getElementById('navStep').textContent = '✓ 完成';
+        document.getElementById('resultTitle').innerHTML = '<em>' + d.title + '</em>';
+        document.getElementById('pcAvatar').textContent = d.avatar;
+        document.getElementById('pcArchetype').textContent = d.archetype;
+        document.getElementById('pcBlurb').textContent = d.blurb;
+        document.getElementById('matchNote').textContent = d.match;
+
+        const colorClass = ['c1', 'c2', 'c3'];
+        document.getElementById('tasteBars').innerHTML = d.bars.map((b, i) =>
+            `<div class="tb-row">
+                <div class="tb-meta"><span>${b[0]}</span><span>${b[1]}%</span></div>
+                <div class="tb-track"><div class="tb-fill ${colorClass[i]}" data-w="${b[1]}"></div></div>
+            </div>`).join('');
+
+        document.getElementById('tasteTags').innerHTML =
+            d.tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+        const r = document.getElementById('result');
+        r.style.display = 'block';
+
+        setTimeout(() => {
+            document.querySelectorAll('.tb-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+            setTimeout(() => { document.getElementById('shareStrip').style.display = 'block'; }, 800);
+        }, 350);
+    }
+
+    function restart() {
+        answers.fill(null);
+        document.getElementById('result').style.display = 'none';
+        document.getElementById('shareStrip').style.display = 'none';
+        document.getElementById('progressArea').style.display = 'block';
+        document.querySelectorAll('.opt.selected').forEach(o => o.classList.remove('selected'));
+        document.querySelectorAll('.tb-fill').forEach(b => b.style.width = '0');
+        showCard(1);
+    }
+
+    buildQuestions();
+    initDots();
+    updateProgress(1);
+</script>
+</body>
+</html>

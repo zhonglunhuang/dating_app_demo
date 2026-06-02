@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curate — App 互動示範</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F9F7F4;
+            --surface: #FFFFFF;
+            --primary: #1C1C1E;
+            --accent: #C07A5E;
+            --accent-light: #F2E8E3;
+            --sage: #7D9B76;
+            --sage-light: #EAF0E8;
+            --muted: #8E8E93;
+            --border: #E8E2D9;
+            --shadow-sm: 0 1px 8px rgba(28,28,30,0.06);
+            --shadow: 0 4px 24px rgba(28,28,30,0.10);
+            --radius: 18px;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 18% 22%, rgba(192,122,94,0.10), transparent 42%),
+                radial-gradient(circle at 82% 78%, rgba(125,155,118,0.10), transparent 42%),
+                #EFEAE3;
+            color: var(--primary);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes explainIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ══════════ STAGE ══════════ */
+        .page-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 30px;
+        }
+        .page-bar .pb-back { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+        .page-bar .pb-back:hover { color: var(--primary); }
+        .page-bar .pb-logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; }
+        .page-bar .pb-logo em { color: var(--accent); font-style: normal; }
+        .page-bar .pb-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; background: var(--primary); color: #fff; padding: 5px 12px; border-radius: 20px; }
+
+        .stage { display: flex; align-items: center; justify-content: center; gap: 54px; padding: 20px 30px 60px; flex-wrap: wrap; }
+
+        /* ── 手機外框 ── */
+        .device {
+            position: relative;
+            width: 392px;
+            height: 812px;
+            background: #0C0C0D;
+            border-radius: 52px;
+            padding: 13px;
+            box-shadow: 0 40px 80px -24px rgba(28,28,30,0.5), 0 0 0 2px rgba(255,255,255,0.04) inset;
+            flex-shrink: 0;
+            animation: fadeUp 0.6s ease both;
+        }
+        .device::after { /* 側鍵 */
+            content: ''; position: absolute; right: -3px; top: 168px;
+            width: 3px; height: 76px; background: #232325; border-radius: 0 3px 3px 0;
+        }
+        .device-notch {
+            position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+            width: 130px; height: 30px; background: #0C0C0D; border-radius: 0 0 18px 18px; z-index: 300;
+        }
+        .device-notch::after { content: ''; position: absolute; top: 10px; right: 26px; width: 9px; height: 9px; border-radius: 50%; background: #1b1b22; box-shadow: 0 0 0 1px #2a2a32; }
+        .device-screen {
+            position: relative;
+            width: 100%; height: 100%;
+            background: var(--bg);
+            border-radius: 40px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: rgba(249,247,244,0.96);
+            border-bottom: 1px solid var(--border);
+            padding: 30px 18px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .tb-back { color: var(--muted); text-decoration: none; font-size: 12.5px; font-weight: 500; }
+        .tb-back:hover { color: var(--primary); }
+        .tb-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+        .tb-logo em { color: var(--accent); font-style: normal; }
+        .tb-notif { width: 32px; height: 32px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; position: relative; cursor: pointer; }
+        .notif-badge { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 1.5px solid var(--bg); }
+
+        /* ── CONTENT ── */
+        .content { flex: 1; overflow: hidden; position: relative; }
+        .view { position: absolute; inset: 0; overflow-y: auto; display: none; scroll-behavior: smooth; }
+        .view.active { display: block; }
+
+        /* ── BOTTOM NAV ── */
+        .bottomnav {
+            background: rgba(255,255,255,0.97);
+            border-top: 1px solid var(--border);
+            display: flex;
+            padding: 8px 0 18px;
+            flex-shrink: 0;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 6px 0; cursor: pointer; border: none; background: none; font-family: 'Inter', sans-serif;
+        }
+        .nav-icon { font-size: 20px; opacity: 0.35; transition: opacity 0.2s, transform 0.2s; }
+        .nav-label { font-size: 10px; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+        .nav-item.active .nav-icon { opacity: 1; transform: translateY(-1px); }
+        .nav-item.active .nav-label { color: var(--accent); }
+        .nav-badge { position: relative; }
+        .nav-badge::after { content: '3'; position: absolute; top: -4px; right: -8px; background: var(--accent); color: white; font-size: 8px; font-weight: 700; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* ══════════════════════════ FEED ══════════════════════════ */
+        .feed-wrap { padding: 16px 14px 30px; }
+        .feed-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .feed-top h2 { font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; }
+        .feed-limit { background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+        .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; scrollbar-width: none; }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .chip { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 13px; font-size: 11.5px; font-weight: 500; white-space: nowrap; cursor: pointer; color: var(--muted); transition: all 0.2s; }
+        .chip.active, .chip:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .waterfall { columns: 1; }
+        .wf-card {
+            break-inside: avoid; margin-bottom: 10px;
+            background: var(--surface); border-radius: 16px; overflow: hidden;
+            box-shadow: var(--shadow-sm); animation: fadeUp 0.4s ease both;
+            cursor: pointer; transition: transform 0.22s, box-shadow 0.22s;
+        }
+        .wf-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+        .wf-img { width: 100%; position: relative; background: var(--accent-light); }
+        .wf-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .wf-match { position: absolute; top: 8px; right: 8px; background: rgba(28,28,30,0.7); color: #fff; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 10px; backdrop-filter: blur(4px); }
+        .wf-body { padding: 10px 12px 14px; }
+        .wf-name { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+        .wf-caption { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+        .wf-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 9px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; }
+        .wf-btn:hover { background: var(--accent); }
+        .wf-btn.sent { background: var(--sage) !important; cursor: default; }
+
+        /* ══════════════════════════ INVITES ══════════════════════════ */
+        .invites-header { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+        .invites-header h2 { font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .invites-header p { font-size: 12.5px; color: var(--muted); }
+        .invite-section-label { padding: 14px 18px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted); }
+        .invite-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; cursor: pointer; transition: background 0.15s; border-bottom: 1px solid rgba(232,226,217,0.5); }
+        .invite-row:hover { background: rgba(232,226,217,0.3); }
+        .inv-av { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; }
+        .inv-av img { width: 100%; height: 100%; object-fit: cover; }
+        .inv-info { flex: 1; min-width: 0; }
+        .inv-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .inv-preview { font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .inv-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+        .inv-time { font-size: 11px; color: var(--muted); }
+        .inv-cd { background: var(--accent-light); color: var(--accent); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+        .inv-cd.new { background: var(--sage-light); color: var(--sage); }
+
+        /* ── 對話面板 ── */
+        .chat-panel {
+            position: absolute; inset: 0;
+            background: var(--bg);
+            transform: translateX(100%);
+            transition: transform 0.38s cubic-bezier(0.4,0,0.2,1);
+            display: flex; flex-direction: column;
+            z-index: 50;
+        }
+        .chat-panel.open { transform: translateX(0); }
+
+        .cd-bar { background: var(--primary); padding: 14px 16px 12px; text-align: center; flex-shrink: 0; }
+        .cd-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+        .cd-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+        .cd-dot { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: rgba(255,255,255,0.3); transition: all 0.3s; }
+        .cd-dot.used { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .cd-dot.current { background: rgba(255,255,255,0.95); border-color: #fff; color: var(--primary); transform: scale(1.15); }
+        .cd-caption { font-size: 11.5px; color: rgba(255,255,255,0.45); }
+        .cd-caption strong { color: var(--accent); }
+
+        .chat-header { background: var(--surface); padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .chat-back { font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; padding: 4px 8px; border: none; background: none; font-family: 'Inter', sans-serif; }
+        .chat-back:hover { color: var(--primary); }
+        .chat-av { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent-light); font-size: 18px; display: flex; align-items: center; justify-content: center; background: var(--accent-light); flex-shrink: 0; overflow: hidden; }
+        .chat-av img { width: 100%; height: 100%; object-fit: cover; }
+        .chat-meta { flex: 1; }
+        .chat-name { font-size: 14.5px; font-weight: 600; }
+        .chat-sub  { font-size: 11px; color: var(--accent); font-weight: 500; }
+
+        .chat-msgs { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+        .msg { max-width: 80%; animation: fadeUp 0.3s ease both; }
+        .msg.sent { align-self: flex-end; }
+        .msg.recv { align-self: flex-start; }
+        .bubble { padding: 10px 14px; border-radius: 17px; font-size: 13.5px; line-height: 1.55; }
+        .msg.sent .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+        .msg.recv .bubble { background: var(--surface); color: var(--primary); border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+        .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+        .msg.sent .msg-time { text-align: right; }
+
+        /* 打字中 */
+        .typing { align-self: flex-start; background: var(--surface); box-shadow: var(--shadow-sm); border-radius: 17px; border-bottom-left-radius: 4px; padding: 13px 16px; display: flex; gap: 4px; animation: fadeUp 0.3s ease both; }
+        .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.5; animation: typedot 1.2s infinite; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typedot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 0.9; } }
+
+        /* 空狀態 */
+        .chat-empty { margin: auto; text-align: center; padding: 30px 24px; color: var(--muted); }
+        .chat-empty-emoji { font-size: 40px; margin-bottom: 14px; }
+        .chat-empty-title { font-family: 'Noto Serif TC', serif; font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+        .chat-empty-sub { font-size: 12.5px; line-height: 1.6; }
+
+        /* 約會排程入口 */
+        .date-cta { align-self: center; background: var(--sage-light); color: var(--sage); border: 1px solid rgba(125,155,118,0.3); border-radius: 20px; padding: 8px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; margin: 4px 0; transition: transform 0.2s; animation: fadeUp 0.3s ease both; }
+        .date-cta:hover { transform: translateY(-1px); }
+
+        .chat-input-row { background: var(--surface); padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .chat-input { flex: 1; background: var(--bg); border: 1.5px solid var(--border); border-radius: 22px; padding: 9px 15px; font-size: 13.5px; font-family: 'Inter', sans-serif; outline: none; color: var(--primary); transition: border-color 0.2s; }
+        .chat-input:focus { border-color: var(--accent); }
+        .chat-input:disabled { opacity: 0.45; }
+        .send-btn { width: 38px; height: 38px; background: var(--accent); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.2s, transform 0.2s; }
+        .send-btn:hover { opacity: 0.85; transform: scale(1.06); }
+        .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        /* ── 彈窗（付費 / 約會） ── */
+        .overlay { display: none; position: absolute; inset: 0; background: rgba(28,28,30,0.55); z-index: 200; align-items: flex-end; backdrop-filter: blur(6px); }
+        .overlay.show { display: flex; }
+        .modal { background: var(--surface); border-radius: 26px 26px 0 0; padding: 8px 22px 30px; width: 100%; animation: sheetUp 0.4s cubic-bezier(0.34,1.3,0.64,1); max-height: 100%; overflow-y: auto; }
+        @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-grip { width: 36px; height: 4px; background: var(--border); border-radius: 4px; margin: 12px auto 18px; }
+        .modal-icon { font-size: 34px; text-align: center; margin-bottom: 8px; }
+        .modal-title { font-family: 'Noto Serif TC', serif; font-size: 19px; font-weight: 700; text-align: center; margin-bottom: 8px; line-height: 1.35; }
+        .modal-sub { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 20px; line-height: 1.6; }
+        .plan-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+        .plan-row { border: 2px solid var(--border); border-radius: 14px; padding: 13px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+        .plan-row:hover { transform: translateY(-1px); border-color: var(--accent); }
+        .plan-row.feat { border-color: var(--accent); background: var(--accent-light); }
+        .plan-ico { font-size: 20px; flex-shrink: 0; }
+        .plan-info { flex: 1; }
+        .plan-name { font-size: 13.5px; font-weight: 600; margin-bottom: 1px; }
+        .plan-desc { font-size: 11px; color: var(--muted); }
+        .plan-price { font-size: 16px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+        .btn-primary { display: block; width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s, transform 0.2s; }
+        .btn-primary:hover { opacity: 0.87; transform: translateY(-1px); }
+        .btn-ghost { display: block; width: 100%; background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; font-family: 'Inter', sans-serif; padding: 10px; margin-top: 6px; transition: color 0.2s; }
+        .btn-ghost:hover { color: var(--primary); }
+
+        /* 約會場景卡 */
+        .venue-row { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
+        .venue-row:hover { border-color: var(--sage); background: var(--sage-light); transform: translateY(-1px); }
+        .venue-ico { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .venue-info { flex: 1; }
+        .venue-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+        .venue-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+        .venue-perk { font-size: 10px; font-weight: 700; color: var(--sage); margin-top: 3px; }
+
+        /* ══════════════════════════ PROFILE ══════════════════════════ */
+        .profile-view { padding-bottom: 30px; }
+        .profile-hero { background: linear-gradient(160deg, #1C1C1E 0%, #2C2826 100%); padding: 28px 20px 90px; position: relative; text-align: center; }
+        .profile-edit-btn { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 13px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; }
+        .profile-av-wrap { display: inline-flex; position: relative; margin-bottom: 14px; }
+        .profile-av { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #E8A87C); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 3px solid rgba(255,255,255,0.15); }
+        .profile-online { position: absolute; bottom: 4px; right: 4px; width: 16px; height: 16px; background: var(--sage); border-radius: 50%; border: 2px solid #1C1C1E; }
+        .profile-name { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .profile-loc { font-size: 12.5px; color: rgba(255,255,255,0.45); }
+
+        .profile-body { padding: 0 16px; margin-top: -60px; }
+        .dna-card { background: var(--surface); border-radius: 22px; padding: 22px 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+        .dna-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted); margin-bottom: 14px; }
+        .dna-archetype { font-family: 'Noto Serif TC', serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .dna-bar { margin-bottom: 12px; }
+        .dna-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--primary); font-weight: 500; }
+        .dna-track { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+        .dna-fill { height: 100%; border-radius: 4px; width: 0; transition: width 1.3s cubic-bezier(0.4,0,0.2,1); }
+        .df1 { background: linear-gradient(90deg, var(--accent), #E8A87C); }
+        .df2 { background: linear-gradient(90deg, var(--sage), #A8C4A0); }
+        .df3 { background: linear-gradient(90deg, #9B82C4, #C4A8E8); }
+        .dna-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+        .dna-tag { background: var(--bg); border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 11.5px; font-weight: 500; }
+
+        .section-head { padding: 4px 2px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted); }
+        .stats-row { display: flex; gap: 10px; margin-bottom: 16px; }
+        .stat-box { flex: 1; background: var(--surface); border-radius: 14px; padding: 14px 12px; text-align: center; box-shadow: var(--shadow-sm); }
+        .stat-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+        .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+        .photo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; border-radius: 14px; overflow: hidden; }
+        .photo-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; transition: opacity 0.2s; }
+        .photo-cell:hover { opacity: 0.85; }
+
+        /* ══════════ TOAST ══════════ */
+        .toast { position: absolute; bottom: 78px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; padding: 10px 18px; border-radius: 22px; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 250; white-space: nowrap; box-shadow: var(--shadow); }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ══════════ EXPLAIN PANEL ══════════ */
+        .explain { width: 380px; max-width: 100%; align-self: center; animation: fadeUp 0.6s ease 0.1s both; }
+        .explain-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 6px 13px; border-radius: 20px; margin-bottom: 18px; }
+        .explain-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 28px 26px; box-shadow: var(--shadow); }
+        .explain-inner { animation: explainIn 0.4s ease both; }
+        .ex-step { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+        .ex-title { font-family: 'Noto Serif TC', serif; font-size: 25px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+        .ex-title em { color: var(--accent); font-style: normal; }
+        .ex-desc { font-size: 14px; color: #5c5750; line-height: 1.75; margin-bottom: 22px; }
+        .ex-feat-label { font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+        .ex-feats { list-style: none; margin-bottom: 22px; }
+        .ex-feats li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.55; color: var(--primary); margin-bottom: 11px; }
+        .ex-feats li .fx { color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+        .ex-biz { background: var(--accent-light); border-radius: 14px; padding: 15px 17px; }
+        .ex-biz-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+        .ex-biz-text { font-size: 12.5px; line-height: 1.65; color: #5c5750; }
+
+        .explain-dots { display: flex; gap: 8px; margin-top: 22px; padding-left: 4px; }
+        .ed { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+        .ed-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background 0.2s, transform 0.2s; }
+        .ed.active { color: var(--primary); }
+        .ed.active .ed-mark { background: var(--accent); transform: scale(1.4); }
+        .explain-hint { margin-top: 22px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+        .explain-hint .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); animation: pulse 1.6s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+
+        /* ══════════ RESPONSIVE ══════════ */
+        @media (max-width: 900px) {
+            .stage { gap: 32px; }
+            .explain { width: 392px; order: 2; }
+            .device { order: 1; }
+        }
+        @media (max-width: 480px) {
+            .device { transform: scale(0.82); transform-origin: top center; margin-bottom: -120px; }
+            .explain { width: 100%; padding: 0 6px; }
+            .explain-card { padding: 22px 18px; }
+            .page-bar { padding: 14px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ 頁首 ═══ -->
+<div class="page-bar">
+    <a href="index.html" class="pb-back">← 返回入口</a>
+    <div class="pb-logo">Cur<em>ate</em></div>
+    <span class="pb-badge">互動示範</span>
+</div>
+
+<!-- ═══ STAGE ═══ -->
+<div class="stage">
+
+    <!-- ░░░ 手機 ░░░ -->
+    <div class="device">
+        <div class="device-notch"></div>
+        <div class="device-screen">
+
+            <!-- TOP BAR -->
+            <div class="topbar">
+                <span class="tb-back" style="opacity:0;">·</span>
+                <div class="tb-logo">Cur<em>ate</em></div>
+                <div class="tb-notif" onclick="toast('🔔 你有 3 則新邀約')">🔔<div class="notif-badge"></div></div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content" id="content">
+
+                <!-- ── 品味動態 ── -->
+                <div class="view active" id="view-feed">
+                    <div class="feed-wrap">
+                        <div class="feed-top">
+                            <h2>品味動態</h2>
+                            <span class="feed-limit">今日剩餘 3 次邀約</span>
+                        </div>
+                        <div class="filter-row">
+                            <div class="chip active">全部</div>
+                            <div class="chip">藝術設計</div>
+                            <div class="chip">影音音樂</div>
+                            <div class="chip">美食旅遊</div>
+                            <div class="chip">戶外生活</div>
+                        </div>
+
+                        <div class="waterfall">
+                            <div class="wf-card" style="animation-delay:0.04s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=47" alt="Mara"><div class="wf-match">91% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">Mara，26 · 紐約</div>
+                                    <div class="wf-caption">週日洗底片，記錄波特蘭的旅程。等待的感覺本身就是藝術。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                            <div class="wf-card" style="animation-delay:0.08s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=33" alt="Jordan"><div class="wf-match">84% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">Jordan，28 · 洛杉磯</div>
+                                    <div class="wf-caption">鈴木宏志《Cat》1973 年原版黑膠從日本寄來了。倒了杯自然酒，就這樣消失在音樂裡。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                            <div class="wf-card" style="animation-delay:0.12s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=45" alt="Priya"><div class="wf-match">79% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">Priya，27 · 舊金山</div>
+                                    <div class="wf-caption">SFMOMA 的 Herzog &amp; de Meuron 展讓人靜靜地崩潰。建築作為情感論述。推薦。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                            <div class="wf-card" style="animation-delay:0.16s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=12" alt="Sam"><div class="wf-match">73% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">Sam，25 · 波特蘭</div>
+                                    <div class="wf-caption">今早第三杯手沖。不是上癮，是教育。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                            <div class="wf-card" style="animation-delay:0.20s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=26" alt="Zoe"><div class="wf-match">68% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">Zoe，26 · 西雅圖</div>
+                                    <div class="wf-caption">採了新鮮羊肚菌，酸麵包菌種 Gerald 這週狀態絕佳。週日的儀式感。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                            <div class="wf-card" style="animation-delay:0.24s">
+                                <div class="wf-img" style="height:240px;"><img src="https://i.pravatar.cc/400?img=15" alt="River"><div class="wf-match">71% ✦</div></div>
+                                <div class="wf-body">
+                                    <div class="wf-name">River，29 · 芝加哥</div>
+                                    <div class="wf-caption">在重看塔可夫斯基的全部作品。一週內看了三遍《潛行者》不算問題。</div>
+                                    <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 邀約對話 ── -->
+                <div class="view" id="view-invites" style="position:relative; overflow:hidden;">
+                    <div id="invite-list" style="height:100%; overflow-y:auto;">
+                        <div class="invites-header">
+                            <h2>邀約</h2>
+                            <p>想和你開始品味約會的人</p>
+                        </div>
+
+                        <div class="invite-section-label">新邀約</div>
+
+                        <div class="invite-row" onclick="openChat('Mara','47','91% 品味匹配 · 底片攝影 · 爵士','4')">
+                            <div class="inv-av"><img src="https://i.pravatar.cc/80?img=47" alt=""></div>
+                            <div class="inv-info">
+                                <div class="inv-name">Mara，26</div>
+                                <div class="inv-preview">你說的「九月的波特蘭光線」讓我很著迷 ✦</div>
+                            </div>
+                            <div class="inv-right"><span class="inv-time">10 分鐘前</span><span class="inv-cd new">新邀約</span></div>
+                        </div>
+
+                        <div class="invite-row" onclick="openChat('Sam','12','73% 品味匹配 · 咖啡 · 建築','0')">
+                            <div class="inv-av"><img src="https://i.pravatar.cc/80?img=12" alt=""></div>
+                            <div class="inv-info">
+                                <div class="inv-name">Sam，25</div>
+                                <div class="inv-preview">你手沖架上那台磨豆機是哪個牌子？🖤</div>
+                            </div>
+                            <div class="inv-right"><span class="inv-time">2 小時前</span><span class="inv-cd new">新邀約</span></div>
+                        </div>
+
+                        <div class="invite-section-label">進行中的對話</div>
+
+                        <div class="invite-row" onclick="openChat('Jordan','33','84% 品味匹配 · 黑膠 · 自然酒','4')">
+                            <div class="inv-av"><img src="https://i.pravatar.cc/80?img=33" alt=""></div>
+                            <div class="inv-info">
+                                <div class="inv-name">Jordan，28</div>
+                                <div class="inv-preview">你有喜歡的沖片液嗎？我最近在試 Rodinal……</div>
+                            </div>
+                            <div class="inv-right"><span class="inv-time">昨天</span><span class="inv-cd">4 / 7</span></div>
+                        </div>
+
+                        <div class="invite-row" onclick="openChat('Zoe','26','68% 品味匹配 · 美食 · 戶外','6')">
+                            <div class="inv-av"><img src="https://i.pravatar.cc/80?img=26" alt=""></div>
+                            <div class="inv-info">
+                                <div class="inv-name">Zoe，26</div>
+                                <div class="inv-preview">Gerald 說你好。另外你週六有空嗎？</div>
+                            </div>
+                            <div class="inv-right"><span class="inv-time">2 天前</span><span class="inv-cd">6 / 7</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 對話面板 -->
+                    <div class="chat-panel" id="chatPanel">
+                        <div class="cd-bar">
+                            <div class="cd-label">7 句話對話窗</div>
+                            <div class="cd-dots" id="cdDots"></div>
+                            <div class="cd-caption" id="cdCaption"></div>
+                        </div>
+
+                        <div class="chat-header">
+                            <button class="chat-back" onclick="closeChat()">← 返回</button>
+                            <div class="chat-av" id="chatAv">😊</div>
+                            <div class="chat-meta">
+                                <div class="chat-name" id="chatName">—</div>
+                                <div class="chat-sub" id="chatSub">—</div>
+                            </div>
+                        </div>
+
+                        <div class="chat-msgs" id="chatMsgs"></div>
+
+                        <div class="chat-input-row">
+                            <input type="text" class="chat-input" id="chatInput" placeholder="說點有分量的話……">
+                            <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- 付費彈窗 -->
+                        <div class="overlay" id="paywallOverlay">
+                            <div class="modal">
+                                <div class="modal-grip"></div>
+                                <div class="modal-icon">🔐</div>
+                                <h3 class="modal-title">你們的對話才剛進入狀態。</h3>
+                                <p class="modal-sub">7 句話已用完。現在解鎖——還是就讓這一刻過去？</p>
+                                <div class="plan-list">
+                                    <div class="plan-row feat" onclick="doUnlock()">
+                                        <div class="plan-ico">✦</div>
+                                        <div class="plan-info"><div class="plan-name">解鎖這段對話</div><div class="plan-desc">本週與對方無限訊息</div></div>
+                                        <div class="plan-price">$3</div>
+                                    </div>
+                                    <div class="plan-row" onclick="doUnlock()">
+                                        <div class="plan-ico">♾️</div>
+                                        <div class="plan-info"><div class="plan-name">Curate 月通行證</div><div class="plan-desc">無限解鎖 + 動態優先顯示</div></div>
+                                        <div class="plan-price">$18</div>
+                                    </div>
+                                </div>
+                                <button class="btn-primary" onclick="doUnlock()">解鎖，繼續聊</button>
+                                <button class="btn-ghost" onclick="hideOverlay('paywallOverlay')">算了——或許緣分未到</button>
+                            </div>
+                        </div>
+
+                        <!-- 約會排程彈窗 -->
+                        <div class="overlay" id="dateOverlay">
+                            <div class="modal">
+                                <div class="modal-grip"></div>
+                                <div class="modal-icon">📍</div>
+                                <h3 class="modal-title">安排你們的第一次品味約會</h3>
+                                <p class="modal-sub">依你們共同的品味檔案，這些地方最適合第一次見面。</p>
+                                <div class="venue-row" onclick="bookVenue('Blue Bottle 咖啡')">
+                                    <div class="venue-ico" style="background:#EADfd2;">☕</div>
+                                    <div class="venue-info">
+                                        <div class="venue-name">Blue Bottle 咖啡 · Mint Plaza</div>
+                                        <div class="venue-desc">安靜的單品手沖空間，適合慢聊</div>
+                                        <div class="venue-perk">✦ Curate 專屬：第一杯免費</div>
+                                    </div>
+                                </div>
+                                <div class="venue-row" onclick="bookVenue('SFJAZZ 爵士現場')">
+                                    <div class="venue-ico" style="background:#D8E0D4;">🎷</div>
+                                    <div class="venue-info">
+                                        <div class="venue-name">SFJAZZ 週五現場</div>
+                                        <div class="venue-desc">你們都標記了「爵士樂」</div>
+                                        <div class="venue-perk">✦ 雙人票 85 折</div>
+                                    </div>
+                                </div>
+                                <div class="venue-row" onclick="bookVenue('SFMOMA 特展')">
+                                    <div class="venue-ico" style="background:#E0D4E0;">🏛️</div>
+                                    <div class="venue-info">
+                                        <div class="venue-name">SFMOMA 建築特展</div>
+                                        <div class="venue-desc">Priya 推薦過的那檔展</div>
+                                        <div class="venue-perk">✦ 門票優先預訂</div>
+                                    </div>
+                                </div>
+                                <button class="btn-ghost" onclick="hideOverlay('dateOverlay')">晚點再說</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 個人主頁 ── -->
+                <div class="view" id="view-profile">
+                    <div class="profile-view">
+                        <div class="profile-hero">
+                            <button class="profile-edit-btn" onclick="toast('✎ 編輯模式（示範）')">編輯個人頁</button>
+                            <div class="profile-av-wrap">
+                                <div class="profile-av">🎭</div>
+                                <div class="profile-online"></div>
+                            </div>
+                            <div class="profile-name">Alex，26</div>
+                            <div class="profile-loc">📍 紐約市</div>
+                        </div>
+
+                        <div class="profile-body">
+                            <div class="dna-card">
+                                <div class="dna-title">你的品味 DNA</div>
+                                <div class="dna-archetype">策展人型</div>
+                                <div class="dna-bar">
+                                    <div class="dna-meta"><span>極簡主義美學</span><span>87%</span></div>
+                                    <div class="dna-track"><div class="dna-fill df1" data-w="87"></div></div>
+                                </div>
+                                <div class="dna-bar">
+                                    <div class="dna-meta"><span>獨立探索者</span><span>76%</span></div>
+                                    <div class="dna-track"><div class="dna-fill df2" data-w="76"></div></div>
+                                </div>
+                                <div class="dna-bar">
+                                    <div class="dna-meta"><span>深度追求者</span><span>93%</span></div>
+                                    <div class="dna-track"><div class="dna-fill df3" data-w="93"></div></div>
+                                </div>
+                                <div class="dna-tags">
+                                    <span class="dna-tag">☕ 單品咖啡</span>
+                                    <span class="dna-tag">📷 底片攝影</span>
+                                    <span class="dna-tag">🎵 爵士樂</span>
+                                    <span class="dna-tag">🏛️ 建築迷</span>
+                                    <span class="dna-tag">📖 慢讀者</span>
+                                    <span class="dna-tag">🌙 夜貓子</span>
+                                </div>
+                            </div>
+
+                            <div class="section-head">動態數據</div>
+                            <div class="stats-row">
+                                <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">已送出邀約</div></div>
+                                <div class="stat-box"><div class="stat-num">4</div><div class="stat-label">進行中對話</div></div>
+                                <div class="stat-box"><div class="stat-num">2</div><div class="stat-label">已安排約會</div></div>
+                            </div>
+
+                            <div class="section-head">我的貼文</div>
+                            <div class="photo-grid">
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#E8D5C4,#C9A882);">📷</div>
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#C4D4C0,#8FA98F);">🎵</div>
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#D4C4E0,#9B82C4);">🏛️</div>
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#E8D5B0,#C9A860);">☕</div>
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#C0D8C0,#7A9B7A);">📚</div>
+                                <div class="photo-cell" style="background:linear-gradient(135deg,#E8C4B0,#C09070);">🌿</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM NAV -->
+            <nav class="bottomnav">
+                <button class="nav-item active" id="nav-feed" onclick="switchView('feed', this)">
+                    <span class="nav-icon">⊞</span><span class="nav-label">動態</span>
+                </button>
+                <button class="nav-item" id="nav-invites" onclick="switchView('invites', this)">
+                    <span class="nav-icon nav-badge">✉</span><span class="nav-label">邀約</span>
+                </button>
+                <button class="nav-item" id="nav-profile" onclick="switchView('profile', this)">
+                    <span class="nav-icon">◎</span><span class="nav-label">個人</span>
+                </button>
+            </nav>
+
+            <!-- TOAST -->
+            <div class="toast" id="toast"></div>
+
+        </div>
+    </div>
+
+    <!-- ░░░ 功能解說面板 ░░░ -->
+    <div class="explain">
+        <div class="explain-kicker">✦ 功能解說</div>
+        <div class="explain-card">
+            <div class="explain-inner" id="explainInner"></div>
+        </div>
+        <div class="explain-dots" id="explainDots"></div>
+        <div class="explain-hint"><span class="pulse"></span> 點擊手機操作，這裡會跟著解說</div>
+    </div>
+
+</div>
+
+<script>
+    /* ════════ 解說內容 ════════ */
+    const EXPLAIN = {
+        feed: {
+            step: '01 · 探索',
+            title: '品味<em>瀑布牆</em>',
+            desc: '取代左右滑動。用戶用「生活內容」而非自拍呈現自己——第一眼吸引你的是品味，不是長相。',
+            feats: [
+                '雙欄瀑布流，可依品味標籤即時篩選',
+                '每張卡都標示「品味匹配 %」',
+                '「發起品味約會」直接開啟 7 句話對話',
+            ],
+            biz: '每日僅 3 次免費邀約名額，用稀缺感驅動升級——這是漏斗的入口。',
+        },
+        invites: {
+            step: '02 · 收件匣',
+            title: '邀約<em>收件匣</em>',
+            desc: '想跟你開始對話的人都在這裡。新邀約與進行中的對話分開管理，一眼看清每段關係的進度。',
+            feats: [
+                '「新邀約」與「進行中對話」分區呈現',
+                '每段對話顯示 7 句話進度（如 4 / 7）',
+                '點任一列即進入對話窗',
+            ],
+            biz: '把「快用完」可視化（6 / 7），放大稀缺焦慮、提前鋪陳付費動機。',
+        },
+        chat: {
+            step: '03 · 核心機制',
+            title: '<em>7 句話</em>對話窗',
+            desc: '產品的靈魂。每段配對只有 7 句話額度，逼出真心話、淘汰「Hey」式的敷衍寒暄。',
+            feats: [
+                '頂部 7 顆圓點即時顯示剩餘句數',
+                '對方會依你的訊息自動回覆',
+                '額度用完即跳出付費解鎖彈窗',
+            ],
+            biz: '沉沒成本 × 稀缺性 = 第 8 句話的付費轉化漏斗（$3 單次解鎖 / $18 月通行證）。',
+        },
+        profile: {
+            step: '04 · 身份',
+            title: '品味 <em>DNA</em> 主頁',
+            desc: '你的個人頁不是年齡與職業，而是測驗算出的「品味 DNA」與真實生活貼文。',
+            feats: [
+                '品味原型 + 三維度 DNA 條',
+                '動態數據：邀約 / 對話 / 約會',
+                '生活貼文九宮格，呈現非表演性的真實',
+            ],
+            biz: 'Taste Profile 卡專為社群分享設計——每次分享都是一次免費獲客。',
+        },
+    };
+
+    const EXPLAIN_ORDER = [
+        ['feed', '動態'], ['invites', '邀約'], ['chat', '對話'], ['profile', '個人'],
+    ];
+
+    function updateExplain(key) {
+        const d = EXPLAIN[key];
+        const host = document.getElementById('explainInner');
+        host.innerHTML = `
+            <div class="ex-step">${d.step}</div>
+            <h2 class="ex-title">${d.title}</h2>
+            <p class="ex-desc">${d.desc}</p>
+            <div class="ex-feat-label">功能重點</div>
+            <ul class="ex-feats">${d.feats.map(f => `<li><span class="fx">→</span><span>${f}</span></li>`).join('')}</ul>
+            <div class="ex-biz">
+                <div class="ex-biz-label">◇ 商業邏輯</div>
+                <div class="ex-biz-text">${d.biz}</div>
+            </div>`;
+        // 重觸發動畫
+        host.style.animation = 'none';
+        void host.offsetWidth;
+        host.style.animation = '';
+
+        document.querySelectorAll('.ed').forEach(e => e.classList.toggle('active', e.dataset.key === key));
+    }
+
+    function buildExplainDots() {
+        const c = document.getElementById('explainDots');
+        c.innerHTML = EXPLAIN_ORDER.map(([k, label]) =>
+            `<span class="ed" data-key="${k}" onclick="jumpTo('${k}')"><span class="ed-mark"></span>${label}</span>`).join('');
+    }
+
+    function jumpTo(key) {
+        if (key === 'chat') {
+            switchView('invites', document.getElementById('nav-invites'));
+            openChat('Mara', '47', '91% 品味匹配 · 底片攝影 · 爵士', '4');
+        } else {
+            const btn = document.getElementById('nav-' + key);
+            switchView(key, btn);
+        }
+    }
+
+    /* ════════ 切換頁面 ════════ */
+    function switchView(name, btn) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.getElementById('view-' + name).classList.add('active');
+        if (btn) btn.classList.add('active');
+        // 離開邀約頁時收起對話
+        if (name !== 'invites') closeChat(true);
+        updateExplain(name);
+        if (name === 'profile') animateDna();
+    }
+
+    /* ════════ Toast ════════ */
+    let toastTimer;
+    function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* ════════ 篩選標籤 ════════ */
+    document.querySelectorAll('.chip').forEach(c => {
+        c.addEventListener('click', () => {
+            c.closest('.filter-row').querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+            c.classList.add('active');
+        });
+    });
+
+    /* ════════ 瀑布牆邀約 ════════ */
+    function wfInvite(btn) {
+        if (btn.classList.contains('sent')) return;
+        btn.textContent = '✓ 邀約已送出';
+        btn.classList.add('sent');
+        toast('✦ 邀約已送出，等待對方回應');
+    }
+
+    /* ════════ DNA 動畫 ════════ */
+    function animateDna() {
+        setTimeout(() => {
+            document.querySelectorAll('.dna-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+        }, 120);
+    }
+
+    /* ════════ 對話 ════════ */
+    let chatMsgCount = 0;
+    let chatUnlocked = false;
+    const MAX = 7;
+
+    const sampleConvos = {
+        'Mara': [
+            { dir: 'recv', text: '你的波特蘭底片照——我很想知道，你用什麼相機拍的？我剛入手了 Contax T2。', time: '上午 10:24' },
+            { dir: 'sent', text: 'Mamiya 6！中片幅。九月波特蘭的光線就是這樣……拍了 4 捲廢片，2 捲完美。', time: '上午 10:31' },
+            { dir: 'recv', text: '「4 捲廢片」是描述學習過程最美的方式。你自己沖片嗎？最近在試 Rodinal。', time: '上午 10:35' },
+            { dir: 'sent', text: 'HC-110 保持一致性，想要有質感的顆粒感時才用 Rodinal。', time: '上午 10:42' },
+        ],
+        'Jordan': [
+            { dir: 'recv', text: '鈴木宏志《Cat》的 1973 年原版從日本寄來了。這張唱片就是一切。', time: '昨天' },
+            { dir: 'sent', text: '主打曲就是我入門爵士融合的原因。整張專輯都像個傳送門。', time: '昨天' },
+            { dir: 'recv', text: '完全同感。你有喜歡的沖片液嗎？最近在嘗試 Rodinal。', time: '昨天' },
+            { dir: 'sent', text: 'Rodinal 的爭議性讓我很著迷，愛它那種不將就的態度。', time: '昨天' },
+        ],
+        'Sam': [],
+        'Zoe': [
+            { dir: 'recv', text: 'Gerald 說你好——他這週狀態非常好。', time: '2 天前' },
+            { dir: 'sent', text: 'Gerald 是我見過最有出息的菌種。我的酸麵包菌種就沒這麼自律。', time: '2 天前' },
+            { dir: 'recv', text: '紀律就是一切。還有——你週六有空嗎？農夫市集開幕了。', time: '2 天前' },
+            { dir: 'sent', text: '週六可以。Grand Army Plaza 還是 Park Slope 那個？', time: '2 天前' },
+            { dir: 'recv', text: 'Grand Army Plaza 永遠是首選。乳酪攤位比較好。', time: '2 天前' },
+            { dir: 'sent', text: '完全同意。早上九點？', time: '2 天前' },
+        ],
+    };
+
+    // 對方的自動回覆池
+    const REPLIES = [
+        '這個說法我喜歡——你顯然想過這件事。',
+        '哈，沒想到你會這樣回。繼續說。',
+        '我們的品味重疊得有點可怕。',
+        '這正是我會回的那種訊息。',
+        '好，那你週末通常都在做這些？',
+        '說得真好。我得記下來。',
+    ];
+    let replyIdx = 0;
+
+    function openChat(name, avImg, sub, msgCountStr) {
+        chatMsgCount = parseInt(msgCountStr, 10);
+        chatUnlocked = false;
+        replyIdx = 0;
+        document.getElementById('chatName').textContent = name;
+        document.getElementById('chatSub').textContent = sub;
+        document.getElementById('chatAv').innerHTML = `<img src="https://i.pravatar.cc/80?img=${avImg}" alt="">`;
+
+        const msgArea = document.getElementById('chatMsgs');
+        msgArea.innerHTML = '';
+        const convo = sampleConvos[name] || [];
+        if (convo.length === 0) {
+            msgArea.innerHTML = `<div class="chat-empty">
+                <div class="chat-empty-emoji">✍️</div>
+                <div class="chat-empty-title">還沒有任何訊息</div>
+                <div class="chat-empty-sub">你只有 7 句話。<br>用第一句，說點真正重要的。</div>
+            </div>`;
+        } else {
+            convo.forEach(m => appendMsg(m.dir, m.text, m.time, false));
+        }
+
+        setInputState();
+        renderDots();
+        document.getElementById('chatPanel').classList.add('open');
+        updateExplain('chat');
+        setTimeout(() => { msgArea.scrollTop = msgArea.scrollHeight; }, 100);
+    }
+
+    function closeChat(silent) {
+        document.getElementById('chatPanel').classList.remove('open');
+        hideOverlay('paywallOverlay');
+        hideOverlay('dateOverlay');
+        if (!silent) updateExplain('invites');
+    }
+
+    function setInputState() {
+        const input = document.getElementById('chatInput');
+        const btn = document.getElementById('sendBtn');
+        if (chatMsgCount >= MAX && !chatUnlocked) {
+            input.disabled = true; btn.disabled = true;
+            input.placeholder = '訊息已達上限';
+        } else {
+            input.disabled = false; btn.disabled = false;
+            input.placeholder = chatUnlocked ? '對話已解鎖——繼續……' : `剩餘 ${MAX - chatMsgCount} 句話……`;
+        }
+    }
+
+    function clearEmpty() {
+        const e = document.querySelector('#chatMsgs .chat-empty');
+        if (e) e.remove();
+    }
+
+    function appendMsg(dir, text, time, animate) {
+        const msgs = document.getElementById('chatMsgs');
+        const el = document.createElement('div');
+        el.className = 'msg ' + dir;
+        el.innerHTML = `<div class="bubble">${escapeHTML(text)}</div><div class="msg-time">${time}</div>`;
+        if (!animate) el.style.animation = 'none';
+        msgs.appendChild(el);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function showTyping() {
+        const msgs = document.getElementById('chatMsgs');
+        const el = document.createElement('div');
+        el.className = 'typing'; el.id = 'typingIndicator';
+        el.innerHTML = '<span></span><span></span><span></span>';
+        msgs.appendChild(el);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+    function removeTyping() {
+        const t = document.getElementById('typingIndicator');
+        if (t) t.remove();
+    }
+
+    function sendMsg() {
+        const input = document.getElementById('chatInput');
+        if (chatMsgCount >= MAX && !chatUnlocked) { showOverlay('paywallOverlay'); return; }
+        const text = input.value.trim();
+        if (!text) return;
+
+        clearEmpty();
+        appendMsg('sent', text, '剛剛', true);
+        input.value = '';
+        chatMsgCount++;
+        renderDots();
+
+        if (chatMsgCount >= MAX && !chatUnlocked) {
+            setInputState();
+            setTimeout(() => showOverlay('paywallOverlay'), 700);
+            return;
+        }
+        setInputState();
+
+        // 對方自動回覆
+        setTimeout(() => {
+            showTyping();
+            setTimeout(() => {
+                removeTyping();
+                appendMsg('recv', REPLIES[replyIdx % REPLIES.length], '剛剛', true);
+                replyIdx++;
+                if (!chatUnlocked) {
+                    chatMsgCount++;
+                    renderDots();
+                    setInputState();
+                    if (chatMsgCount >= MAX) setTimeout(() => showOverlay('paywallOverlay'), 700);
+                }
+            }, 1300);
+        }, 500);
+    }
+
+    function renderDots() {
+        const c = document.getElementById('cdDots');
+        const cap = document.getElementById('cdCaption');
+        c.innerHTML = '';
+        const shown = Math.min(chatMsgCount, MAX);
+        for (let i = 1; i <= MAX; i++) {
+            const d = document.createElement('div');
+            d.className = 'cd-dot';
+            d.textContent = i;
+            if (i <= shown) d.classList.add('used');
+            else if (i === shown + 1 && shown < MAX) d.classList.add('current');
+            c.appendChild(d);
+        }
+        if (chatUnlocked) {
+            cap.innerHTML = `<strong>已解鎖</strong>——盡情聊吧`;
+            return;
+        }
+        const rem = MAX - chatMsgCount;
+        cap.innerHTML = rem > 0
+            ? `<strong>剩餘 ${rem} 句話</strong>——說點真正重要的`
+            : `<strong>7 句話已用完</strong>——現在決定`;
+    }
+
+    function showOverlay(id) { document.getElementById(id).classList.add('show'); }
+    function hideOverlay(id) { document.getElementById(id).classList.remove('show'); }
+
+    function doUnlock() {
+        hideOverlay('paywallOverlay');
+        chatUnlocked = true;
+        setInputState();
+        renderDots();
+        const msgs = document.getElementById('chatMsgs');
+        const el = document.createElement('div');
+        el.className = 'msg recv';
+        el.innerHTML = `<div class="bubble" style="background:var(--sage-light);color:var(--sage);font-weight:600;">✦ 對話已解鎖——現在你們可以好好聊了。</div>`;
+        msgs.appendChild(el);
+        msgs.scrollTop = msgs.scrollHeight;
+        // 解鎖後浮現約會排程入口
+        const cta = document.createElement('button');
+        cta.className = 'date-cta';
+        cta.textContent = '📍 安排品味約會';
+        cta.onclick = () => showOverlay('dateOverlay');
+        msgs.appendChild(cta);
+        msgs.scrollTop = msgs.scrollHeight;
+        toast('✦ 已解鎖這段對話');
+    }
+
+    function bookVenue(name) {
+        hideOverlay('dateOverlay');
+        appendMsg('sent', `我把約會地點訂在「${name}」了，週六見？`, '剛剛', true);
+        toast('📍 約會已送出邀請');
+    }
+
+    document.getElementById('chatInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendMsg();
+    });
+
+    function escapeHTML(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    /* ════════ 啟動 ════════ */
+    buildExplainDots();
+    updateExplain('feed');
+</script>
+</body>
+</html>
