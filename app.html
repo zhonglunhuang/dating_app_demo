@@ -152,6 +152,7 @@
         .wf-match { position: absolute; top: 8px; right: 8px; background: rgba(28,28,30,0.7); color: #fff; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 10px; backdrop-filter: blur(4px); }
         .wf-body { padding: 13px 15px 15px; }
         .wf-name { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
+        .wf-routine { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--sage); background: var(--sage-light); padding: 3px 9px; border-radius: 12px; margin-bottom: 9px; }
         .wf-caption { font-size: 14.5px; color: var(--primary); line-height: 1.7; margin-bottom: 12px; font-family: 'Noto Serif TC', serif; font-weight: 400; }
         .wf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
         .wf-tags span { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-light); padding: 3px 9px; border-radius: 14px; }
@@ -303,6 +304,19 @@
         .stat-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
         .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; }
 
+        /* 作息時間 */
+        .routine-card { background: var(--surface); border-radius: 18px; padding: 18px 18px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+        .routine-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+        .routine-type { font-size: 15px; font-weight: 700; }
+        .routine-hours { font-size: 12px; color: var(--accent); font-weight: 600; }
+        .routine-chart { display: flex; align-items: flex-end; gap: 7px; height: 60px; }
+        .rc-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; justify-content: flex-end; }
+        .rc-bar { width: 100%; background: var(--border); border-radius: 5px; min-height: 4px; }
+        .rc-bar.hi { background: linear-gradient(180deg, var(--accent), #E8A87C); }
+        .rc-label { font-size: 9px; color: var(--muted); white-space: nowrap; }
+        .routine-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 12px; }
+        .routine-note strong { color: var(--sage); }
+
         .photo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; border-radius: 14px; overflow: hidden; }
         .photo-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; transition: opacity 0.2s; }
         .photo-cell:hover { opacity: 0.85; }
@@ -398,6 +412,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=47" alt="Mara"><div class="wf-match">91% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Mara，26 · 紐約</div>
+                                    <div class="wf-routine">🌙 夜貓子 · 21:00 後最活躍</div>
                                     <div class="wf-caption">沖了三月囤的那捲 Portra 400，半捲是貓、半捲是窗邊的光。等顯影的那十分鐘，是我一週裡最安靜的時刻。</div>
                                     <div class="wf-tags"><span>#底片日常</span><span>#Portra400</span><span>#自家暗房</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -407,6 +422,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=33" alt="Jordan"><div class="wf-match">84% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Jordan，28 · 洛杉磯</div>
+                                    <div class="wf-routine">🌙 深夜型 · 活躍 23:00–03:00</div>
                                     <div class="wf-caption">深夜開了瓶 Pét-Nat，放鈴木宏志的《Cat》1973 原版。B 面第二軌一下來，整個房間就慢了下來。</div>
                                     <div class="wf-tags"><span>#黑膠夜</span><span>#PetNat自然酒</span><span>#日本爵士</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -416,6 +432,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=45" alt="Priya"><div class="wf-match">79% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Priya，27 · 舊金山</div>
+                                    <div class="wf-routine">☀️ 晨型人 · 活躍 07:00–12:00</div>
                                     <div class="wf-caption">又跑去看了第三次安藤忠雄。清水模牆上那道光每小時都不一樣，我就坐在長椅上看它慢慢移動。</div>
                                     <div class="wf-tags"><span>#建築朝聖</span><span>#清水模</span><span>#光影筆記</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -425,6 +442,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=12" alt="Sam"><div class="wf-match">73% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Sam，25 · 波特蘭</div>
+                                    <div class="wf-routine">🌅 早鳥 · 06:00 起床手沖</div>
                                     <div class="wf-caption">換了支衣索比亞日曬，水溫壓到 88 度才逼得出那股藍莓尾韻。早晨第一杯，是不容妥協的儀式。</div>
                                     <div class="wf-tags"><span>#手沖日記</span><span>#淺焙控</span><span>#衣索比亞日曬</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -434,6 +452,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=26" alt="Zoe"><div class="wf-match">68% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">Zoe，26 · 西雅圖</div>
+                                    <div class="wf-routine">🌤️ 規律型 · 活躍 08:00–14:00</div>
                                     <div class="wf-caption">酸種寶寶 Gerald 滿一歲了。這週改餵裸麥，牠回報我一個爆發力十足的氣孔組織。週六市集見？</div>
                                     <div class="wf-tags"><span>#野生酵母</span><span>#酸種麵包</span><span>#發酵生活</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -443,6 +462,7 @@
                                 <div class="wf-img" style="height:170px;"><img src="https://i.pravatar.cc/400?img=15" alt="River"><div class="wf-match">71% ✦</div></div>
                                 <div class="wf-body">
                                     <div class="wf-name">River，29 · 芝加哥</div>
+                                    <div class="wf-routine">🌙 夜型 · 22:00 後出沒</div>
                                     <div class="wf-caption">又重看了一遍《潛行者》35mm 修復版。塔可夫斯基說時間是雕刻出來的，我願意花一整個雨天陪他慢慢刻。</div>
                                     <div class="wf-tags"><span>#膠卷修復</span><span>#作者電影</span><span>#塔可夫斯基</span></div>
                                     <button class="wf-btn" onclick="wfInvite(this)">✦ 發起品味約會</button>
@@ -637,6 +657,23 @@
                                 <div class="stat-box"><div class="stat-num">2</div><div class="stat-label">已安排約會</div></div>
                             </div>
 
+                            <div class="section-head">作息時間</div>
+                            <div class="routine-card">
+                                <div class="routine-top">
+                                    <span class="routine-type">🌙 夜貓子</span>
+                                    <span class="routine-hours">最活躍 22:00 – 03:00</span>
+                                </div>
+                                <div class="routine-chart">
+                                    <div class="rc-col"><div class="rc-bar hi" style="height:80%;"></div><span class="rc-label">深夜</span></div>
+                                    <div class="rc-col"><div class="rc-bar" style="height:12%;"></div><span class="rc-label">清晨</span></div>
+                                    <div class="rc-col"><div class="rc-bar" style="height:22%;"></div><span class="rc-label">上午</span></div>
+                                    <div class="rc-col"><div class="rc-bar" style="height:45%;"></div><span class="rc-label">午後</span></div>
+                                    <div class="rc-col"><div class="rc-bar" style="height:62%;"></div><span class="rc-label">傍晚</span></div>
+                                    <div class="rc-col"><div class="rc-bar hi" style="height:98%;"></div><span class="rc-label">夜晚</span></div>
+                                </div>
+                                <div class="routine-note">最容易聊起來的時段是深夜——<strong>與晚睡的人最契合</strong>。</div>
+                            </div>
+
                             <div class="section-head">我的貼文</div>
                             <div class="photo-grid">
                                 <div class="photo-cell" style="background:linear-gradient(135deg,#E8D5C4,#C9A882);">📷</div>
@@ -725,7 +762,7 @@
             desc: '你的個人頁不是年齡與職業，而是測驗算出的「品味 DNA」與真實生活貼文。',
             feats: [
                 '品味原型 + 三維度 DNA 條',
-                '動態數據：邀約 / 對話 / 約會',
+                '作息時間活躍時段圖，呈現生活節奏相容性',
                 '生活貼文九宮格，呈現非表演性的真實',
             ],
             biz: 'Taste Profile 卡專為社群分享設計——每次分享都是一次免費獲客。',
